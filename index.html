@@ -3,44 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>บริหารจัดการโควตาและบันทึกการจองแคร่รถไฟประจำวัน</title>
+<title>การจัดสรรโควตาและการจองแคร่ประจำวัน</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<style>
+'<style>
 :root{--c0:#2563EB;--c1:#059669;--c2:#D97706;--c3:#7C3AED}
-body{font-family:'Sarabun','Noto Sans Thai',system-ui,sans-serif;background:#F8FAFC;color:#1e293b}
-.sec{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:20px}
-.lbl{font-size:12px;color:#94a3b8;letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px}
-.btn{border:1px solid #e2e8f0;border-radius:9px;padding:6px 12px;font-size:13px;display:inline-flex;gap:6px;align-items:center;background:#fff;color:#334155}
-.btn:hover{background:#f8fafc}.btn:disabled{opacity:.4}
-.btn-dark{background:#0f172a;color:#fff;border-color:#0f172a}.btn-dark:hover{background:#1e293b}
-.pill{border:1px solid #e2e8f0;border-radius:9999px;padding:4px 14px;font-size:13px;background:#fff;color:#475569}
-.pill.on{background:#0f172a;color:#fff;border-color:#0f172a}
-.inp{width:100%;border:1px solid #e2e8f0;border-radius:9px;padding:8px 12px;background:#fff;font-size:14px}
-.inp:focus{outline:none;border-color:#94a3b8}
+body{font-family:'Sarabun','Noto Sans Thai',system-ui,sans-serif;background:#FAF8F5;color:#1e293b}
+.sec{background:#fff;border:1px solid #E7E2D8;border-radius:16px;padding:20px;transition:box-shadow .2s}
+.sec:hover{box-shadow:0 6px 18px rgba(23,37,84,.06)}
+.lbl{font-size:12px;color:#8a8576;letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px}
+.btn{border:1px solid #E7E2D8;border-radius:12px;padding:7px 14px;font-size:13px;display:inline-flex;gap:6px;align-items:center;background:#fff;color:#334155;transition:all .15s}
+.btn:hover{background:#FAF8F5;border-color:#d6cfbf}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-dark{background:#172554;color:#fff;border-color:#172554}.btn-dark:hover{background:#1E3A8A;border-color:#1E3A8A}
+.pill{border:1px solid #E7E2D8;border-radius:9999px;padding:4px 14px;font-size:13px;background:#fff;color:#475569;transition:all .15s}
+.pill:hover{background:#FAF8F5}.pill.on{background:#172554;color:#fff;border-color:#172554}
+.inp{width:100%;border:1px solid #E7E2D8;border-radius:12px;padding:8px 12px;background:#fff;font-size:14px}
+.inp:focus{outline:none;border-color:#1E3A8A;box-shadow:0 0 0 3px rgba(30,58,138,.12)}
+.navbtn{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:14px;color:#fff;font-size:15px;transition:background .15s}
+.navbtn:hover{background:rgba(255,255,255,.1)}.navbtn.on{background:#FAF8F5;color:#172554;font-weight:700}
+.lift{transition:transform .15s,box-shadow .15s}.lift:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(23,37,84,.12)}
 .swatch{-webkit-appearance:none;appearance:none;width:22px;height:22px;border:0;padding:0;border-radius:9999px;background:none;cursor:pointer}
 .swatch::-webkit-color-swatch-wrapper{padding:0}.swatch::-webkit-color-swatch{border:0;border-radius:9999px}.swatch::-moz-color-swatch{border:0;border-radius:9999px}
-.ib{border-radius:7px;padding:4px;color:#94a3b8}.ib:hover{background:#f1f5f9;color:#334155}
+.ib{border-radius:8px;padding:4px;color:#94a3b8}.ib:hover{background:#f1f5f9;color:#334155}
 .row.over{outline:1px dashed #94a3b8}
-@media print{.no-print{display:none!important}body{background:#fff}.sec{border-color:#e2e8f0}}
 .lim{max-width:760px;margin-left:auto;margin-right:auto;width:100%}
 .datebox{position:relative;display:block;cursor:pointer}.datebox .dlbl{display:block;min-height:38px}.datebox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media print{.no-print{display:none!important}body{background:#fff}.sec{border-color:#E7E2D8}}
 </style>
 </head>
 <body class="antialiased">
-<div class="max-w-6xl mx-auto px-3 py-6 sm:py-10 space-y-5">
-  <header class="lim">
-    <h1 class="text-lg sm:text-xl font-semibold tracking-tight">🚆 บริหารจัดการโควตาและบันทึกการจองแคร่รถไฟประจำวัน</h1>
-    <p class="text-sm text-slate-400 mt-1">35 แคร่ต่อขบวน · ขาออก 4431–4459 ⇄ ขาเข้า 4432–4460 · บันทึกข้อมูลอัตโนมัติ</p>
-  </header>
-  <details class="sec no-print lim">
-    <summary class="cursor-pointer text-sm font-medium text-slate-600 select-none">⚙ ตั้งค่า: รอบโควตามาตรฐาน และ Google Sheets</summary>
-    <div id="weekTbl"></div>
-  </details>
-  <div id="tabs" class="no-print flex gap-2 lim"><button class="pill" data-tab="book">แผนเปิดจองโควตา</button><button class="pill" data-tab="act">แผนเดินรถจริง</button><button class="pill" data-tab="form">ใบงานประจำวัน</button></div>
-
+<div class="flex min-h-screen">
+  <aside id="side" class="no-print fixed lg:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 text-white flex flex-col -translate-x-full lg:translate-x-0" style="background:linear-gradient(180deg,#172554,#1E3A8A);transition:transform .25s">
+    <div class="px-5 py-6" style="border-bottom:1px solid rgba(255,255,255,.12)"><div class="text-3xl">🚆</div><div class="font-bold leading-snug mt-2 text-lg">การจัดสรรโควตาและการจองแคร่ประจำวัน</div></div>
+    <nav id="tabs" class="flex-1 p-3 space-y-1.5">
+      <button class="navbtn" data-tab="book">📝&nbsp; การเปิดจองโควตา</button>
+      <button class="navbtn" data-tab="act">🚉&nbsp; แผนการเดินรถจริง</button>
+      <button class="navbtn" data-tab="form">🧾&nbsp; บันทึกการจองแคร่</button>
+      <button class="navbtn" data-tab="quota">⚖️&nbsp; การกำหนดโควตา</button>
+    </nav>
+    <div class="p-4 text-xs" style="color:rgba(255,255,255,.6)">ข้อมูลบันทึกอัตโนมัติในเครื่อง · ซิงก์กับ Google Sheets ได้</div>
+  </aside>
+  <div id="ov" class="hidden fixed inset-0 z-30" style="background:rgba(0,0,0,.4)"></div>
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="no-print sticky top-0 z-20 flex items-center gap-3 px-4 py-3" style="background:#fff;border-bottom:1px solid #E7E2D8">
+      <button id="menuBtn" class="lg:hidden btn" aria-label="เมนู">☰</button>
+      <h1 id="topTitle" class="text-xl sm:text-2xl font-bold" style="color:#172554"></h1>
+      <span class="flex-1"></span>
+      <button class="btn" id="topSync">🔄 ซิงก์ข้อมูลจาก Google Sheets</button>
+    </header>
+    <main class="px-3 sm:px-6 py-5 space-y-5">
   <div id="pBook" class="space-y-5">
     <section class="sec no-print lim">
       <div class="lbl">วันที่ทำการจอง</div>
@@ -108,18 +121,29 @@ body{font-family:'Sarabun','Noto Sans Thai',system-ui,sans-serif;background:#F8F
       <div class="flex flex-wrap gap-2 mt-4">
         <button class="btn btn-dark" data-f="png">บันทึกรูปภาพใบงาน (.PNG)</button>
         <button class="btn" data-f="gs">บันทึกข้อมูลลง Google Sheets</button>
-        <button class="btn" data-f="xls">Export Excel สำรอง</button>
+        <button class="btn" id="impBtn">📥 Import ไฟล์ ชด.ฉบ.</button><input type="file" id="impFile" accept=".xlsx,.xls,.csv" class="hidden"><button class="btn" data-f="xls">Export Excel สำรอง</button>
         <button class="btn" data-f="print">พิมพ์</button>
       </div>
       <div id="gsstat" class="text-xs text-slate-400 mt-3"></div>
     </section>
     <div id="formFit" style="overflow:hidden;width:100%"><div id="formArea" class="sec" style="width:1100px;padding:0;border:0"></div></div>
   </div>
+  <div id="pQuota" class="space-y-5 hidden">
+    <section class="sec no-print"><div class="lbl">รอบโควตามาตรฐานที่เคยบันทึกไว้ (คลิกเพื่อเปิดดู/แก้ไข)</div><div id="pHist" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"></div></section>
+    <section class="sec no-print lim"><div id="weekTbl"></div></section>
+  </div>
+    </main>
+  </div>
+</div>
   <div id="wsModal" class="hidden fixed inset-0 z-50 overflow-auto p-3" style="background:rgba(0,0,0,.6)"><div class="bg-white rounded-xl mx-auto p-3" style="max-width:1180px">
     <div class="flex flex-wrap items-center gap-2 mb-3"><button class="btn btn-dark" id="wsSave">บันทึกรูปภาพ (.PNG)</button><button class="btn" id="wsClose">ปิด</button><span id="wsTitle" class="text-sm text-slate-600"></span></div>
     <div id="wsFit" style="overflow:hidden;width:100%"><div id="wsPaper"></div></div></div></div>
-  <div id="toast" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 rounded-lg bg-slate-900 text-white px-4 py-2 text-sm hidden"></div>
-</div>
+  <div id="impModal" class="hidden fixed inset-0 z-50 overflow-auto p-3" style="background:rgba(0,0,0,.6)"><div class="mx-auto p-5" style="max-width:860px;background:#fff;border-radius:20px">
+    <div class="text-lg font-bold mb-1" style="color:#172554">พรีวิวข้อมูลจากไฟล์ ชด.ฉบ.</div><div id="impInfo" class="text-sm text-slate-500 mb-3"></div>
+    <div class="mb-3"><div class="text-xs text-slate-500 mb-1">วันที่ของข้อมูล (แก้ไขได้)</div><label class="datebox" style="max-width:260px"><span class="inp dlbl"></span><input type="date" id="impDate"></label></div>
+    <div id="impBody" class="overflow-auto" style="max-height:48vh"></div>
+    <div class="flex flex-wrap gap-2 mt-4"><button class="btn btn-dark" id="impOk">ยืนยันและบันทึกข้อมูล ชด.ฉบ.</button><button class="btn" id="impCancel">ยกเลิก</button></div></div></div>
+  <div id="toast" class="no-print fixed bottom-6 right-6 rounded-xl text-white px-4 py-2 text-sm hidden" style="background:#172554;box-shadow:0 8px 24px rgba(23,37,84,.3)"></div>
 <script>
 const TR=[4431,4433,4435,4437,4439,4441,4443,4445,4447,4449,4451,4453,4455,4457,4459];
 const CO=['SSS','ESCO','ECTT','NICD'],CAP=35;
@@ -502,12 +526,22 @@ function updateQnote(){
 function syncQuota(){document.querySelectorAll('[data-q]').forEach(el=>el.value=S.q[el.dataset.q]);updateQnote();renderValid();renderLineBox();}
 
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab);};
+const TITLES={book:'การเปิดจองโควตา',act:'แผนการเดินรถจริง',form:'บันทึกการจองแคร่',quota:'การกำหนดโควตา'};
+function openSide(){$('side').classList.remove('-translate-x-full');$('ov').classList.remove('hidden');}
+function closeSide(){$('side').classList.add('-translate-x-full');$('ov').classList.add('hidden');}
+$('menuBtn').onclick=openSide;$('ov').onclick=closeSide;
+$('topSync').onclick=()=>pullState(true);
 function setTab(t){
+  if(!TITLES[t])t='book';
   S.tab=t;persist();
-  ['book','act','form'].forEach(k=>$('p'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hidden',t!==k));
+  ['book','act','form','quota'].forEach(k=>$('p'+k[0].toUpperCase()+k.slice(1)).classList.toggle('hidden',t!==k));
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $('topTitle').textContent=TITLES[t];document.title=TITLES[t]+' · การจัดสรรโควตาและการจองแคร่ประจำวัน';
+  closeSide();
   if(t==='act')renderAct();
   if(t==='form')renderForm();
+  if(t==='quota')renderWeek();
+  window.scrollTo(0,0);
 }
 $('bdate').onchange=e=>{if(!e.target.value)return;S.bdate=e.target.value;const t=targets(S.bdate);
   if(!t.includes(S.tdate)){S.tdate=t[0]||null;if(S.tdate)loadEditor(S.tdate);}persist();renderBook();};
@@ -741,8 +775,18 @@ $('aresult').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!ACT)return
 /* ----- Weekly master settings / quota periods ----- */
 function updateWeekSums(){const w=curP().week;DAYS.forEach((_,d)=>{const t=w[d].reduce((a,b)=>a+b,0),el=$('ws'+d);
   if(el){el.textContent=t===525?'525 ✓':t+' ⚠';el.className='py-1.5 text-right whitespace-nowrap '+(t===525?'text-emerald-600':'text-red-600');}});}
+function renderHist(){
+  const el=$('pHist');if(!el)return;const P=curP();
+  el.innerHTML=S.periods.map(p=>{
+    const ok=p.week.every(r=>r.reduce((a,b)=>a+b,0)===525);
+    return `<button data-ph="${p.id}" class="text-left lift" style="border:1px solid ${p.id===P.id?'#172554':'#E7E2D8'};border-radius:16px;padding:14px;background:${p.id===P.id?'#FAF8F5':'#fff'};${p.id===P.id?'box-shadow:0 0 0 2px #172554 inset;':''}">
+      <div class="font-bold" style="color:#172554">${esc(p.name||'(ไม่มีชื่อ)')}</div>
+      <div class="text-xs text-slate-500 mt-1">${p.from?short(p.from):'ไม่จำกัด'} – ${p.to?short(p.to):'ไม่จำกัด'}</div>
+      <div class="text-xs mt-2 ${ok?'text-emerald-600':'text-amber-600'}">${ok?'✓ ทุกวันรวม 525 บทต.':'⚠ บางวันรวมไม่ถึง/เกิน 525'}</div></button>`;}).join('');
+}
+$('pHist').onclick=e=>{const b=e.target.closest('[data-ph]');if(!b)return;S.pSel=b.dataset.ph;persist();renderWeek();};
 function renderWeek(){
-  const P=curP();
+  const P=curP();renderHist();
   $('weekTbl').innerHTML=`<div class="mt-4 space-y-3">
    <div class="flex flex-wrap items-center gap-2"><select id="pSel" class="inp" style="width:auto">${S.periods.map(p=>`<option value="${p.id}" ${p.id===P.id?'selected':''}>${esc(p.name||'(ไม่มีชื่อ)')}${p.from||p.to?` · ${p.from||'…'} – ${p.to||'…'}`:''}</option>`).join('')}</select>
      <button class="btn" id="pAdd">+ เพิ่มรอบโควตา</button><button class="btn" id="pDel" ${S.periods.length<2?'disabled':''}>ลบรอบนี้</button></div>
@@ -753,11 +797,11 @@ function renderWeek(){
   <tbody>${DAYS.map((d,di)=>`<tr class="border-t border-slate-100"><td class="py-1.5 pr-2 whitespace-nowrap">${d}</td>${CO.map((c,ci)=>`<td class="px-1 py-1"><input data-w="${di},${ci}" type="number" min="0" inputmode="numeric" value="${P.week[di][ci]}" class="inp text-center" style="padding:5px 6px"></td>`).join('')}<td class="py-1.5 text-right whitespace-nowrap" id="ws${di}"></td></tr>`).join('')}</tbody></table></div>
   <div class="mt-4 flex flex-wrap items-center gap-3"><button class="btn" id="loadDef">โหลดค่าเริ่มต้นตัวอย่าง</button><button class="btn btn-dark" id="qSave">บันทึกโควตามาตรฐาน</button><span id="qSaveStat" class="text-xs"></span></div>
   <div class="mt-6"><div class="lbl">เชื่อมต่อ Google Sheets</div><input id="gsUrl" class="inp" placeholder="ลิงก์ Web App URL (https://script.google.com/macros/s/.../exec)" value="${esc(S.gsUrl)}">
-    <div class="flex flex-wrap items-center gap-2 mt-3"><button class="btn" id="syncPull">ดึงข้อมูลล่าสุดจาก Google Sheets</button><button class="btn" id="syncPush">ส่งข้อมูลซิงค์ขึ้น Google Sheets</button><span id="syncStat" class="text-xs text-slate-400"></span></div></div>`;
+    <div class="flex flex-wrap items-center gap-2 mt-3"><button class="btn" id="syncPull">ดึงข้อมูลล่าสุดจาก Google Sheets</button><button class="btn" id="syncPush">ส่งข้อมูลซิงค์ขึ้น Google Sheets</button><button class="btn" id="fmtAll">🧹 จัดรูปแบบชีททั้งหมดให้เป็นมาตรฐาน</button><span id="syncStat" class="text-xs text-slate-400"></span></div></div>`;
   updateWeekSums();updateQSave();
 }
 function updateQSave(){const el=$('qSaveStat');if(el)el.innerHTML=S.quotaDirty?'<span class="text-amber-600">⚠ ยังไม่ได้บันทึก — ต้องกด "บันทึกโควตามาตรฐาน" ก่อนส่งข้อมูลเข้า Google Sheets</span>':'<span class="text-emerald-600">✓ บันทึกโควตามาตรฐานแล้ว</span>';}
-function weekChanged(){S.quotaDirty=true;rescale();save();clearRes();updateWeekSums();updateQSave();if(S.tdate){renderBase();syncQuota();}}
+function weekChanged(){renderHist();S.quotaDirty=true;rescale();save();clearRes();updateWeekSums();updateQSave();if(S.tdate){renderBase();syncQuota();}}
 $('weekTbl').oninput=e=>{const t=e.target,d=t.dataset;
   if(d.w){const [a,c]=d.w.split(',').map(Number);curP().week[a][c]=Math.max(0,parseInt(t.value)||0);weekChanged();}
   else if('pn' in d){curP().name=t.value;S.quotaDirty=true;persist();updateQSave();const o=$('pSel').selectedOptions[0];if(o)o.textContent=t.value||'(ไม่มีชื่อ)';}
@@ -767,6 +811,7 @@ $('weekTbl').oninput=e=>{const t=e.target,d=t.dataset;
 $('weekTbl').onchange=e=>{if(e.target.id==='pSel'){S.pSel=e.target.value;persist();renderWeek();}};
 $('weekTbl').onclick=e=>{const id=e.target.closest('button')&&e.target.closest('button').id;
   if(id==='syncPull')pullState(true);
+  else if(id==='fmtAll')formatRemote();
   else if(id==='syncPush')pushState(true);
   else if(id==='qSave'){S.quotaDirty=false;persist();updateQSave();flash('บันทึกโควตามาตรฐานแล้ว');}
   else if(id==='loadDef'){curP().week=DEFWEEK.map(r=>r.slice());renderWeek();weekChanged();flash('โหลดค่าเริ่มต้นตัวอย่างแล้ว');}
@@ -883,7 +928,8 @@ function paperHtml(D,mode,o){
   const F=formData(D,mode),cap=Number(S.cap)||35,pick=F.pick;
   const pairN=F.out.map((x,i)=>{const a=F.inb[i],ln=y=>pick(y).closed?0:pick(y).book.length;return Math.max(3,x.std.length,ln(x),ln(a),x.load.length,a.load.length);});
   const wd=DAYS[wIdx(D)],lf=F.tot.std?(F.tot.book/F.tot.std*100):0;
-  const card=(t,v,c)=>`<div style="border:1px solid #000;padding:6px 10px;text-align:center"><div style="font-size:14px;color:#000">${t}</div><div style="font-size:24px;font-weight:800;color:${c||'#000'}">${v}</div></div>`;
+  const card=(t,v,c)=>{const isN=typeof v==='number'||/^\d+(\.\d+)?$/.test(String(v)),dec=String(v).indexOf('.')>=0?1:0;
+    return `<div class="lift" style="border:1px solid #E7E2D8;border-radius:14px;background:#FAF8F5;padding:8px 12px;text-align:center"><div style="font-size:13px;color:#6b6554">${t}</div><div style="font-size:26px;font-weight:800;color:${c||'#172554'}">${isN?`<span class="cu" data-to="${v}" data-dec="${dec}">${v}</span>`:v}</div></div>`;};
   const capIn=st?`<b>${cap}</b>`:`<input id="capIn" type="number" min="1" value="${cap}" class="inp" style="width:56px;display:inline-block;padding:2px 6px;text-align:center">`;
   const cards=(variant==='full'&&!st)?`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px">${card('โควตารวม',F.tot.std)}${card('จองรวม',F.tot.book,'#075985')}${card('บรรทุกจริง',F.tot.load?nfmt(F.tot.load):'-','#c2410c')}${card('Load Factor %',lf.toFixed(1),lf<65?'#dc2626':'#047857')}</div>`:'';
   const showSum=variant!=='train',compact=variant==='book',showFoot=variant==='full';
@@ -902,13 +948,20 @@ function paperHtml(D,mode,o){
       <div><div style="font-weight:700;font-size:18px;margin-bottom:4px;color:#000">ขาเข้า</div>${sideTable(F.inb,false,F,pairN,st)}${sumIn}${footIn}</div>
     </div></div>`;
 }
+function animateCount(root){
+  root.querySelectorAll('.cu').forEach(el=>{
+    const to=parseFloat(el.dataset.to),dec=+el.dataset.dec||0;if(!isFinite(to))return;
+    const t0=performance.now(),dur=650;
+    const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dec);if(k<1)requestAnimationFrame(step);else el.textContent=to.toFixed(dec);};
+    requestAnimationFrame(step);});
+}
 function renderForm(){
   const D=S.fdate,mode=S.fmode;setDate('fdate',D);
   const F=formData(D,mode);
   $('fmode').innerHTML=[['plan','แผนเปิดจอง'],['train','แผนเดินรถไฟจริง (ชีทรถไฟ)']].map(([k,t])=>`<button data-fm="${k}" class="pill ${k===mode?'on':''}">${t}</button>`).join('');
   $('fdev').innerHTML=!F.pl?'ยังไม่มีแผนเปิดจองของวันนี้':F.dev?'<span class="text-amber-600">พบการเหลื่อมขบวน/เดินไม่ตรงแผนจอง → ระบบจะสร้างชีท "รถไฟ" ใน Google Sheets</span>':'<span class="text-emerald-600">เดินตรงตามแผนจอง → ไม่ต้องสร้างชีท "รถไฟ" (กรอกบรรทุกจริงในชีทวันที่ปกติ)</span>';
   $('formArea').innerHTML=paperHtml(D,mode,{static:FORM_STATIC,variant:'full'});
-  fitForm();
+  fitForm();animateCount($('formArea'));
 }
 function fitForm(){
   const fit=$('formFit'),area=$('formArea');if(!fit||fit.clientWidth===0)return;
@@ -984,8 +1037,16 @@ async function pushState(show){
     if(show){flash('ส่งข้อมูลซิงค์ขึ้น Google Sheets แล้ว');const el=$('syncStat');if(el)el.textContent='ส่งล่าสุด '+new Date().toLocaleTimeString('th-TH');}}
   catch(e){if(show)flash('ส่งข้อมูลซิงค์ไม่สำเร็จ');}
 }
+async function formatRemote(){
+  const url=S.gsUrl,el=$('syncStat');if(!url){flash('กรอก Web App URL ก่อน');return;}
+  if(el)el.textContent='กำลังสั่งจัดรูปแบบชีท…';
+  const body=JSON.stringify({action:'format'});
+  try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body}),j=await res.json();
+    const t=j.ok?`✓ จัดรูปแบบแล้ว ${j.sheets.length} ชีท`:'⚠ '+j.error;if(el)el.textContent=t;flash(t);}
+  catch(e){try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});const t='สั่งจัดรูปแบบแล้ว (ตรวจผลใน Google Sheets)';if(el)el.textContent=t;flash(t);}catch(e2){flash('สั่งจัดรูปแบบไม่สำเร็จ');}}
+}
 async function pullState(show){
-  const url=S.gsUrl;if(!url)return;
+  const url=S.gsUrl;if(!url){if(show)flash('กรอก Web App URL ที่เมนู "การกำหนดโควตา" ก่อน');return;}
   try{
     const res=await fetch(url+(url.indexOf('?')>=0?'&':'?')+'action=state'),j=await res.json();
     if(!j.ok||!j.state){if(show)flash('ยังไม่มีข้อมูลซิงค์ใน Google Sheets');return;}
@@ -1013,7 +1074,82 @@ function exportXls(){
 document.getElementById('pForm').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;
   if(f==='png')exportVariant(S.fdate,S.fmode==='train'?'train':'book');else if(f==='gs')sendSheetsFor(S.fdate,$('gsstat'));else if(f==='xls')exportXls();else if(f==='print')window.print();};
 
-/* ----- ปุ่ม "เปิดเดินทั้งหมด" (ขาออก 15 + ขาเข้า 15) ----- */
+/* ----- Import ไฟล์ ชด.ฉบ. (SheetJS) : อ่านยอดบรรทุกจริงตามขบวน/บริษัท/จำนวน ----- */
+const SHD_CO=/^\s*(SSS|ESCO|ECTT|NICD)\s*$/i;
+const THM={'ม.ค.':1,'ก.พ.':2,'มี.ค.':3,'เม.ย.':4,'พ.ค.':5,'มิ.ย.':6,'ก.ค.':7,'ส.ค.':8,'ก.ย.':9,'ต.ค.':10,'พ.ย.':11,'ธ.ค.':12,'มกราคม':1,'กุมภาพันธ์':2,'มีนาคม':3,'เมษายน':4,'พฤษภาคม':5,'มิถุนายน':6,'กรกฎาคม':7,'สิงหาคม':8,'กันยายน':9,'ตุลาคม':10,'พฤศจิกายน':11,'ธันวาคม':12};
+const yFix=y=>{y=+y;if(y<100)y+=2500;if(y>2400)y-=543;return y;};
+const isoOk=(y,m,d)=>(m<1||m>12||d<1||d>31||y<2000||y>2100)?null:`${y}-${pad(m)}-${pad(d)}`;
+function parseDateAny(c){
+  if(c instanceof Date&&!isNaN(c)){const t=new Date(c.getTime()+12*3600e3);return isoOk(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate());}
+  if(typeof c!=='string')return null;
+  let m=/(\d{4})-(\d{1,2})-(\d{1,2})/.exec(c);if(m)return isoOk(+m[1],+m[2],+m[3]);
+  m=/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{2,4})/.exec(c);if(m)return isoOk(yFix(m[3]),+m[2],+m[1]);
+  m=/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.|มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(\d{2,4})/.exec(c);
+  if(m)return isoOk(yFix(m[3]),THM[m[2]],+m[1]);
+  return null;
+}
+const shdTrain=c=>{if(typeof c==='number')return Number.isInteger(c)&&c>=4431&&c<=4460?c:null;if(typeof c==='string'){const m=/\b(443[1-9]|44[45]\d|4460)\b/.exec(c);return m?+m[1]:null;}return null;};
+const shdNum=c=>typeof c==='number'?c:(typeof c==='string'&&/^\s*\d+(\.\d+)?\s*$/.test(c)?parseFloat(c):null);
+function parseShd(wb){
+  const acc={},warn=[];let date=null;
+  const add=(t,co,q)=>{const ci=CO.indexOf(co);if(ci<0||!(q>0))return;q=Math.round(q*10)/10;(acc[t]=acc[t]||{})[ci]=Math.round(((acc[t][ci]||0)+q)*10)/10;};
+  wb.SheetNames.forEach(name=>{
+    const A=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:null});
+    if(!date){for(let r=0;r<Math.min(A.length,15)&&!date;r++)for(const c of (A[r]||[])){const d=parseDateAny(c);if(d){date=d;break;}}}
+    let hdr=null,cur=null;
+    A.forEach(row=>{
+      row=row||[];const cols=[],trains=[];
+      row.forEach((c,ci)=>{const m=typeof c==='string'&&SHD_CO.exec(c);if(m)cols.push([ci,m[1].toUpperCase()]);const n=shdTrain(c);if(n)trains.push([ci,n]);});
+      if(cols.length>=2&&!trains.length){hdr=cols;return;}                               // แถวหัวตารางแบบ matrix (บริษัทเป็นคอลัมน์)
+      if(trains.length)cur=trains[0][1];
+      if(!cur)return;
+      if(hdr&&trains.length){hdr.forEach(([ci,co])=>{const q=shdNum(row[ci]);if(q>0)add(cur,co,q);});return;}
+      row.forEach((c,ci)=>{                                                              // แบบรายการ: "SSS 12.5" หรือ ชื่อบริษัท|จำนวน
+        if(typeof c!=='string')return;
+        const re=/(SSS|ESCO|ECTT|NICD)\s*[:=]?\s*(\d+(?:\.\d+)?)/gi;let m,f=false;
+        while((m=re.exec(c))){add(cur,m[1].toUpperCase(),parseFloat(m[2]));f=true;}
+        if(!f&&SHD_CO.test(c)){for(let k=ci+1;k<row.length;k++){const q=shdNum(row[k]);if(q!==null&&q>0){add(cur,c.trim().toUpperCase(),q);break;}}}
+      });
+    });
+  });
+  const byTrain={};Object.keys(acc).map(Number).sort((a,b)=>a-b).forEach(t=>{byTrain[t]=Object.keys(acc[t]).map(Number).sort().map(ci=>[ci,acc[t][ci]]).filter(x=>x[1]>0);});
+  if(!Object.keys(byTrain).length)warn.push('ไม่พบข้อมูลขบวน/บริษัท/จำนวนในไฟล์ — ตรวจสอบรูปแบบไฟล์');
+  if(!date)warn.push('ไม่พบวันที่ในไฟล์ — กรุณาเลือกวันที่ด้านล่าง');
+  return {date,byTrain,warn};
+}
+let IMP=null;
+async function openImport(file){
+  if(!window.XLSX){flash('โหลด SheetJS ไม่สำเร็จ (ต้องเชื่อมต่ออินเทอร์เน็ต)');return;}
+  try{
+    const wb=/\.csv$/i.test(file.name)?XLSX.read(await file.text(),{type:'string',cellDates:true}):XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+    const r=parseShd(wb);IMP={date:r.date||S.fdate,byTrain:r.byTrain,warn:r.warn,file:file.name};renderImp();
+  }catch(err){flash('อ่านไฟล์ไม่สำเร็จ: '+err.message);}
+}
+function renderImp(){
+  const ts=Object.keys(IMP.byTrain).map(Number),tot=r1(ts.reduce((a,t)=>a+IMP.byTrain[t].reduce((x,[,q])=>x+q,0),0));
+  $('impInfo').textContent=`ไฟล์ ${IMP.file} · พบ ${ts.length} ขบวน รวมบรรทุกจริง ${nfmt(tot)} บทต.`;
+  setDate('impDate',IMP.date);
+  $('impBody').innerHTML=(IMP.warn.length?`<div class="text-sm text-amber-600 mb-2">${IMP.warn.map(esc).join('<br>')}</div>`:'')+
+    `<table class="w-full text-sm" style="border-collapse:collapse"><thead><tr style="background:#FAF8F5">${['ขบวน','ทิศทาง','บรรทุกจริง (บริษัท / บทต.)','รวม'].map(h=>`<th class="text-left p-2" style="border-bottom:1px solid #E7E2D8">${h}</th>`).join('')}</tr></thead><tbody>`+
+    ts.map(t=>`<tr><td class="p-2" style="border-bottom:1px solid #F0ECE2"><b>${t}</b></td><td class="p-2" style="border-bottom:1px solid #F0ECE2">${t%2?'ขาออก':'ขาเข้า'}</td><td class="p-2" style="border-bottom:1px solid #F0ECE2">${IMP.byTrain[t].map(([c,q])=>`${CO[c]} <b>${nfmt(q)}</b>`).join(' · ')}</td><td class="p-2" style="border-bottom:1px solid #F0ECE2">${nfmt(r1(IMP.byTrain[t].reduce((a,[,q])=>a+q,0)))}</td></tr>`).join('')+'</tbody></table>';
+  $('impOk').disabled=!ts.length;$('impModal').classList.remove('hidden');
+}
+async function confirmImport(){
+  if(!IMP||!Object.keys(IMP.byTrain).length)return;
+  const D=IMP.date,ld=(DB.load[D]=DB.load[D]||{});
+  Object.keys(IMP.byTrain).forEach(t=>{ld[t]=pairsText(IMP.byTrain[t]);});          // บรรทุกจริง (ทศนิยม 1 ตำแหน่ง)
+  persist();$('impModal').classList.add('hidden');
+  S.fdate=D;setTab('form');renderForm();flash('นำเข้าข้อมูล ชด.ฉบ. แล้ว');
+  if(planOf(D))await sendSheetsFor(D,$('gsstat'));                                   // ส่ง Google Sheets ทันที (ลงชีทรถไฟ ถ้ามีการเหลื่อม ไม่เช่นนั้นลงชีทปกติ)
+  else flash('ยังไม่มีแผนเปิดจองของวันที่นี้ — บันทึกในเครื่องแล้ว แต่ยังไม่ส่ง Google Sheets');
+}
+$('impBtn').onclick=()=>$('impFile').click();
+$('impFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)openImport(f);e.target.value='';};
+$('impDate').onchange=e=>{if(IMP&&e.target.value)IMP.date=e.target.value;};
+$('impOk').onclick=confirmImport;
+$('impCancel').onclick=()=>$('impModal').classList.add('hidden');
+
+/* ----- ปุ่ม "เปิดเดินทั้งหมด\" (ขาออก 15 + ขาเข้า 15) ----- */
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-all]');if(!b)return;const on=b.dataset.all==='on';
   if(b.dataset.ctx==='book'){
