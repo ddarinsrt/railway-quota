@@ -106,7 +106,7 @@ body{font-family:'Sarabun','Noto Sans Thai',system-ui,sans-serif;background:#FAF
       <label class="text-sm text-slate-600 block mb-4">จำนวนขบวนที่เปิดเดินจริง (ขาออก = ขาเข้า)<input id="nOpenA" type="number" min="0" max="15" class="inp mt-1" style="width:120px;text-align:center"></label>
       <div id="atrains"></div>
       <div class="flex flex-wrap gap-2 mt-3"><button class="btn" data-all="on" data-ctx="act">เปิดเดินทั้งหมด</button><button class="btn" data-all="off" data-ctx="act">งดเดินทั้งหมด</button></div>
-      <div class="flex flex-wrap items-center gap-2 mt-5"><button class="btn btn-dark" id="aSavePlan">บันทึกแผนเดินรถจริง</button><button class="btn" id="aSendGs">บันทึกลง Google Sheets</button><button class="btn" id="aViewWs">ดูใบงานรถไฟ</button></div>
+      <div class="flex flex-wrap items-center gap-2 mt-5"><button class="btn btn-dark" id="aSavePlan">บันทึกแผนเดินรถจริง</button><button class="btn" id="aSendGs">บันทึกลง Google Sheets</button><button class="btn" id="aViewWs">ดูใบงานรถไฟ</button><button class="btn" id="aExportWs">🖼 บันทึกรูปใบงานรถไฟ (.PNG)</button></div>
       <div id="aStat" class="text-xs mt-3"></div>
     </section>
     <div id="aresult"></div>
@@ -743,6 +743,7 @@ $('nOpenA').onchange=e=>{const N=Math.max(0,Math.min(15,parseInt(e.target.value)
 $('aSavePlan').onclick=()=>{const D=S.adate;DB.actual[D]={open:runQueue(D,'out').ol.slice(),inOpen:runQueue(D,'in').ol.slice(),saved:true};persist();flash('บันทึกแผนเดินรถจริงแล้ว');renderAct();};
 $('aSendGs').onclick=async()=>{const D=S.adate;const ok=await sendSheetsFor(D,$('aStat'));if(!ok)return;
   const F=formData(D,'plan');if(F.pl&&F.dev)openWs(D,'train');else flash('วันนี้ไม่มีการเหลื่อมขบวน จึงไม่มีใบงานรถไฟ');};
+$('aExportWs').onclick=()=>{const F=formData(S.adate,'train');if(F.pl&&F.dev)exportVariant(S.adate,'train');else flash('วันนี้ไม่มีการเหลื่อมขบวน จึงไม่มีใบงานรถไฟ');};
 $('aViewWs').onclick=()=>{const F=formData(S.adate,'train');if(F.pl&&F.dev)openWs(S.adate,'train');else flash('วันนี้ไม่มีการเหลื่อมขบวน จึงไม่มีใบงานรถไฟ');};
 function actLine(){
   const A=ACT,D=A.date;let s=`🚆 แผนเดินรถจริง ${fmt(D)}\nขาออก\n`;
